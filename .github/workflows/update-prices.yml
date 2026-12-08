@@ -1,0 +1,41 @@
+name: Update fish prices
+
+on:
+  schedule:
+    # 06:30 and 09:30 UTC = 08:30 and 11:30 Cairo (summer: 09:30 and 12:30)
+    - cron: "30 6 * * *"
+    - cron: "30 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch today's fish prices
+        run: python fetch_prices.py
+
+      - name: Commit and push when data changed
+        run: |
+          git config user.name "obour-prices-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No data change, nothing to commit."
+            exit 0
+          fi
+          git commit -m "prices: $(python -c "import json;print(json.load(open('data/prices.json'))['date'])")"
+          git push
