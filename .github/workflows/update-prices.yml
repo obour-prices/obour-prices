@@ -5,6 +5,8 @@ on:
     # 06:30 and 09:30 UTC = 08:30 and 11:30 Cairo (summer: 09:30 and 12:30)
     - cron: "30 6 * * *"
     - cron: "30 9 * * *"
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
